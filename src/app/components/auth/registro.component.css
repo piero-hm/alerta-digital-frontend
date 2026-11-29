@@ -1,4 +1,6 @@
-:host { display: block; }
+:host {
+  display: block;
+}
 
 .registro-page {
   min-height: calc(100vh - var(--topbar-h));
@@ -17,17 +19,16 @@
   align-items: center;
 }
 
-@media (max-width: 1099px) {
+@media (max-width: 1199px) {
   .registro-container {
     grid-template-columns: 1fr;
-    max-width: 560px;
+    max-width: 620px;
   }
-  .registro-info { display: none; }
 }
 
 /* Info panel */
 .registro-info {
-  background: linear-gradient(135deg, #14231B 0%, #0E1712 100%);
+  background: linear-gradient(135deg, #14231b 0%, #0e1712 100%);
   border: 1px solid var(--border);
   border-radius: 20px;
   padding: 40px;
@@ -42,7 +43,7 @@
   right: -60px;
   width: 240px;
   height: 240px;
-  background: radial-gradient(circle, rgba(182,242,60,0.12) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(182, 242, 60, 0.12) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -80,14 +81,16 @@
 }
 
 .registro-beneficios p {
-  font-size: 0.9375rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
   color: var(--text-secondary);
   margin: 0;
 }
 
 .registro-privacidad {
   margin-top: 24px;
-  font-size: 0.9375rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
   color: var(--text-muted);
   position: relative;
   z-index: 1;
@@ -101,15 +104,33 @@
   padding: 40px;
 }
 
+@media (max-width: 575px) {
+  .registro-page {
+    padding: 16px;
+  }
+  .registro-form-card {
+    padding: 24px 20px;
+  }
+}
+
 .registro-form-card__title {
   font-size: 2rem;
+  line-height: 2.5rem;
   font-weight: 700;
   color: var(--text-primary);
   margin: 0 0 8px;
 }
 
+.registro-form-card__title:focus {
+  outline: none;
+}
+.registro-form-card__title:focus-visible {
+  outline: 3px solid var(--accent);
+}
+
 .registro-form-card__desc {
   font-size: 1.125rem;
+  line-height: 1.75rem;
   color: var(--text-secondary);
   margin: 0 0 24px;
 }
@@ -117,72 +138,207 @@
 .registro-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
   margin-top: 24px;
 }
 
-/* DNI card */
-.dni-card {
+/* Resultado (revisa tu correo) */
+.registro-resultado {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.registro-resultado .registro-form-card__title,
+.registro-resultado .registro-form-card__desc {
+  text-align: center;
+}
+
+.registro-resultado app-status-message {
+  width: 100%;
+}
+
+/* Resumen de DNI en el paso de cuenta */
+.registro-dni-resumen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+  padding: 12px 16px;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 16px;
-  margin: 24px 0 8px;
+}
+
+.registro-dni-resumen__nombre {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Campo de contraseña con botón mostrar/ocultar */
+.campo-password {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.campo-password input {
+  padding-right: 56px;
+}
+
+.campo-password__toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.campo-password__toggle:hover {
+  background: var(--surface-3);
+  color: var(--text-primary);
+}
+
+/* Fortaleza de la contraseña */
+.password-fortaleza {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: -6px;
+}
+
+.password-fortaleza__barra {
+  flex: 1;
+  height: 8px;
+  background: var(--surface-3);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.password-fortaleza__relleno {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition:
+    width 200ms ease,
+    background-color 200ms ease;
+  background: var(--text-muted);
+}
+
+.password-fortaleza__relleno.is-debil {
+  background: var(--danger);
+}
+.password-fortaleza__relleno.is-media {
+  background: var(--warn);
+}
+.password-fortaleza__relleno.is-fuerte {
+  background: var(--success);
+}
+
+.password-fortaleza__texto {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.password-fortaleza__texto.is-debil {
+  color: var(--danger);
+}
+.password-fortaleza__texto.is-media {
+  color: var(--warn);
+}
+.password-fortaleza__texto.is-fuerte {
   color: var(--success);
 }
 
-.dni-card__body { flex: 1; min-width: 0; }
-
-.dni-card__label {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  margin: 0 0 8px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+.password-requisitos {
+  list-style: none;
+  margin: -6px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 16px;
 }
 
-.dni-card__list {
-  margin: 0;
+.password-requisitos li {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.dni-card__list div {
-  display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 6px;
   font-size: 1rem;
-}
-
-.dni-card__list dt {
+  line-height: 1.5rem;
   color: var(--text-muted);
-  min-width: 90px;
 }
 
-.dni-card__list dd {
-  color: var(--text-primary);
-  margin: 0;
+.password-requisitos li.cumple {
+  color: var(--success);
 }
 
-.registro-check {
+@media (max-width: 480px) {
+  .password-requisitos {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Consentimiento */
+.registro-consentimiento {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 12px;
+}
+
+.registro-consentimiento input[type='checkbox'] {
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.registro-consentimiento__texto {
   font-size: 1rem;
+  line-height: 1.5rem;
   color: var(--text-secondary);
 }
 
-.registro-check input {
-  width: 20px;
-  height: 20px;
-  margin-top: 2px;
-  accent-color: var(--accent);
+.registro-consentimiento__texto label {
+  cursor: pointer;
 }
 
+.registro-detalle {
+  margin-top: 8px;
+}
+
+.registro-detalle summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.registro-detalle p {
+  margin: 8px 0 0;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  color: var(--text-muted);
+}
+
+/* Enlace inferior */
 .registro-footer-link {
   margin-top: 24px;
   padding-top: 20px;
@@ -192,6 +348,7 @@
   color: var(--text-secondary);
   display: flex;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
@@ -201,4 +358,6 @@
   text-decoration: none;
 }
 
-.registro-footer-link a:hover { text-decoration: underline; }
+.registro-footer-link a:hover {
+  text-decoration: underline;
+}

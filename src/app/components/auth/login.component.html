@@ -1,34 +1,81 @@
 <div class="auth-page">
   <div class="auth-card">
-    <img class="auth-card__logo" src="/images/logo.png" alt="Alerta Digital" width="48" height="48" />
+    <img
+      class="auth-card__logo"
+      src="/images/logo.png"
+      alt="Alerta Digital"
+      width="48"
+      height="48"
+    />
     <h1 class="auth-card__title">Iniciar sesión</h1>
     <p class="auth-card__desc">Usa el correo y la contraseña con los que te registraste.</p>
 
-    <form [formRoot]="form" class="auth-form">
+    <form [formRoot]="form" class="auth-form" novalidate>
       @if (form().errors().length > 0) {
-        <div class="alert alert-danger" role="alert">
-          {{ form().errors()[0].message }}
-        </div>
+        <app-status-message tipo="error" [mensaje]="form().errors()[0].message ?? ''" />
       }
 
       <app-form-field
+        inputId="loginEmail"
         label="Correo electrónico"
         icon="correo"
-        [error]="form.email().touched() && form.email().invalid() ? form.email().errors()[0]?.message : undefined"
+        [required]="true"
+        [error]="emailError()"
       >
-        <input id="loginEmail" type="email" autocomplete="email" [formField]="form.email" />
+        <input
+          id="loginEmail"
+          type="email"
+          inputmode="email"
+          autocomplete="email"
+          placeholder="nombre@correo.com"
+          aria-required="true"
+          [formField]="form.email"
+          [attr.aria-describedby]="emailError() ? 'loginEmail-error' : null"
+          [attr.aria-invalid]="emailError() ? 'true' : null"
+        />
       </app-form-field>
 
       <app-form-field
+        inputId="loginPassword"
         label="Contraseña"
         icon="candado"
-        [error]="form.password().touched() && form.password().invalid() ? form.password().errors()[0]?.message : undefined"
+        [required]="true"
+        [error]="passwordError()"
       >
-        <input id="loginPassword" type="password" autocomplete="current-password" [formField]="form.password" />
+        <div class="campo-password">
+          <input
+            id="loginPassword"
+            [type]="mostrarPassword() ? 'text' : 'password'"
+            autocomplete="current-password"
+            aria-required="true"
+            [formField]="form.password"
+            [attr.aria-describedby]="passwordError() ? 'loginPassword-error' : null"
+            [attr.aria-invalid]="passwordError() ? 'true' : null"
+          />
+          <button
+            type="button"
+            class="campo-password__toggle"
+            (click)="alternarPassword()"
+            [attr.aria-label]="mostrarPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            [attr.aria-pressed]="mostrarPassword()"
+          >
+            <app-icon [name]="mostrarPassword() ? 'candado-abierto' : 'candado'" [size]="22" />
+          </button>
+        </div>
       </app-form-field>
 
-      <app-button variant="primary" [loading]="form().submitting()" [disabled]="form().submitting()" [fullWidth]="true">
-        @if (form().submitting()) { Ingresando… } @else { Iniciar sesión }
+      <app-button
+        variant="primary"
+        size="lg"
+        [fullWidth]="true"
+        [loading]="form().submitting()"
+        [disabled]="form().submitting()"
+      >
+        @if (form().submitting()) {
+          Ingresando…
+        } @else {
+          Iniciar sesión
+        }
       </app-button>
     </form>
 

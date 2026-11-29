@@ -12,9 +12,16 @@ export type TamañoFuente = 'a' | 'a-plus' | 'a-plus-plus';
 
 const ESCALA_FUENTE: Record<TamañoFuente, string> = {
   a: '100%',
-  'a-plus': '112%',
+  'a-plus': '112.5%',
   'a-plus-plus': '125%',
 };
+
+const CLAVE_FUENTE = 'ad-fuente';
+const CLAVE_TEMA = 'ad-tema';
+
+function esTamañoFuente(valor: string | null): valor is TamañoFuente {
+  return valor === 'a' || valor === 'a-plus' || valor === 'a-plus-plus';
+}
 
 @Injectable({ providedIn: 'root' })
 export class PreferenciasService {
@@ -26,37 +33,45 @@ export class PreferenciasService {
 
   constructor() {
     afterNextRender(() => {
-      const tamañoGuardado = localStorage.getItem('ad-fuente') as TamañoFuente | null;
-
-      this.tema.set('dark');
-      if (isPlatformBrowser(this.platformId)) {
-        localStorage.setItem('ad-tema', 'dark');
-      }
-
-      if (
-        tamañoGuardado === 'a' ||
-        tamañoGuardado === 'a-plus' ||
-        tamañoGuardado === 'a-plus-plus'
-      ) {
-        this.fuente.set(tamañoGuardado);
-      }
-
-      this.aplicarTema('dark');
-      this.aplicarTamañoFuente(this.fuente());
+      this.cargarPreferencias();
     });
-  }
-
-  alternarTema(): void {
-    this.tema.set('dark');
-    this.aplicarTema('dark');
   }
 
   establecerFuente(tamaño: TamañoFuente): void {
     this.fuente.set(tamaño);
     this.aplicarTamañoFuente(tamaño);
+
     if (isPlatformBrowser(this.platformId)) {
-      localStorage.setItem('ad-fuente', tamaño);
+      try {
+        localStorage.setItem(CLAVE_FUENTE, tamaño);
+      } catch {
+        /* almacenamiento no disponible: la preferencia sigue en memoria */
+      }
     }
+  }
+
+  private cargarPreferencias(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
+    try {
+      const tamañoGuardado = localStorage.getItem(CLAVE_FUENTE);
+
+      if (esTamañoFuente(tamañoGuardado)) {
+        this.fuente.set(tamañoGuardado);
+      } else if (tamañoGuardado !== null) {
+        localStorage.removeItem(CLAVE_FUENTE);
+      }
+
+      this.tema.set('dark');
+      localStorage.setItem(CLAVE_TEMA, 'dark');
+    } catch {
+      /* almacenamiento no disponible: se mantienen los valores por defecto */
+    }
+
+    this.aplicarTema(this.tema());
+    this.aplicarTamañoFuente(this.fuente());
   }
 
   private aplicarTema(tema: Tema): void {
