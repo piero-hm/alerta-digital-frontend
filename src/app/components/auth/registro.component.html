@@ -1,7 +1,6 @@
 <div class="registro-page">
   <div class="registro-container">
-    <!-- Panel informativo -->
-    <aside class="registro-info">
+    <aside class="registro-info d-none d-xl-block" aria-label="Beneficios de crear una cuenta">
       <h2 class="registro-info__title">Únete a Alerta Digital</h2>
       <ul class="registro-beneficios">
         <li>
@@ -29,109 +28,294 @@
       <p class="registro-privacidad">Tu DNI se usa solo para verificar tu identidad.</p>
     </aside>
 
-    <!-- Formulario -->
     <div class="registro-form-card">
-      @if (requiereConfirmacion()) {
-        <div class="alert alert-success" role="status">
-          <h1 class="h2 mb-2">Revisa tu correo</h1>
-          <p class="mb-0">Te enviamos un mensaje para confirmar tu cuenta. Cuando lo confirmes, podrás iniciar sesión.</p>
-        </div>
-        <a class="btn btn-primary btn-lg w-100" routerLink="/auth/login">Ir a iniciar sesión</a>
-      } @else {
-        <h1 class="registro-form-card__title">Crear una cuenta</h1>
-        <p class="registro-form-card__desc">Necesitamos tu DNI para verificar tu identidad. Después eliges tu correo y contraseña.</p>
-
-        <app-stepper [steps]="['Valida tu DNI', 'Crea tu contraseña']" [current]="datosDni() ? 1 : 0" />
-
-        @if (!datosDni()) {
-          <form [formRoot]="dniForm" class="registro-form">
-            <app-form-field
-              label="Número de DNI"
-              icon="dni"
-              help="Solo usamos tu DNI para verificar tu identidad."
-              [counter]="dniForm.dni().value().length + '/8'"
-              [error]="dniForm.dni().touched() && dniForm.dni().invalid() ? dniForm.dni().errors()[0]?.message : undefined"
-            >
-              <input
-                id="registroDni"
-                type="text"
-                inputmode="numeric"
-                autocomplete="off"
-                placeholder="8 dígitos"
-                [formField]="dniForm.dni"
-              />
-            </app-form-field>
-
-            <app-button variant="primary" [loading]="dniForm().submitting()" [disabled]="dniForm().submitting()">
-              @if (dniForm().submitting()) { Consultando… } @else { Consultar DNI }
-            </app-button>
-          </form>
-        } @else {
-          <div class="dni-card">
-            <app-icon name="exito" [size]="20" />
-            <div class="dni-card__body">
-              <p class="dni-card__label">Datos encontrados</p>
-              <dl class="dni-card__list">
-                <div><dt>DNI</dt><dd>{{ datosDni()!.dni }}</dd></div>
-                <div><dt>Nombres</dt><dd>{{ datosDni()!.nombres }}</dd></div>
-                <div><dt>Apellidos</dt><dd>{{ datosDni()!.apellido_paterno }} {{ datosDni()!.apellido_materno || '' }}</dd></div>
-              </dl>
-            </div>
-            <app-button variant="ghost" (click)="cambiarDni()">Cambiar DNI</app-button>
+      @switch (paso()) {
+        @case ('confirmar-correo') {
+          <div class="registro-resultado">
+            <app-icon-tile name="correo" [size]="56" color="accent" />
+            <h1 #tituloPaso tabindex="-1" class="registro-form-card__title">Revisa tu correo</h1>
+            <p class="registro-form-card__desc">
+              Te enviamos un mensaje a <strong>{{ registroModelo().email }}</strong>
+              para confirmar tu cuenta. Cuando lo confirmes, podrás iniciar sesión.
+            </p>
+            <app-status-message
+              tipo="info"
+              mensaje="Si no lo ves en unos minutos, revisa tu carpeta de spam o correo no deseado."
+            />
+            <a class="btn btn-primary btn-lg w-100 mt-4" routerLink="/auth/login">
+              Ir a iniciar sesión
+            </a>
           </div>
-
-          <form [formRoot]="registroForm" class="registro-form">
-            @if (registroForm().errors().length > 0) {
-              <div class="alert alert-danger" role="alert">
-                {{ registroForm().errors()[0].message }}
-              </div>
-            }
-
-            <app-form-field
-              label="Correo electrónico"
-              icon="correo"
-              [error]="registroForm.email().touched() && registroForm.email().invalid() ? registroForm.email().errors()[0]?.message : undefined"
-            >
-              <input id="registroEmail" type="email" autocomplete="email" [formField]="registroForm.email" />
-            </app-form-field>
-
-            <app-form-field
-              label="Contraseña"
-              icon="candado"
-              help="Mínimo 6 caracteres."
-              [error]="registroForm.password().touched() && registroForm.password().invalid() ? registroForm.password().errors()[0]?.message : undefined"
-            >
-              <input id="registroPassword" type="password" autocomplete="new-password" [formField]="registroForm.password" />
-            </app-form-field>
-
-            <app-form-field
-              label="Repite la contraseña"
-              icon="candado"
-              [error]="registroForm.confirmar().touched() && registroForm.confirmar().invalid() ? registroForm.confirmar().errors()[0]?.message : undefined"
-            >
-              <input id="registroConfirmar" type="password" autocomplete="new-password" [formField]="registroForm.confirmar" />
-            </app-form-field>
-
-            <div class="registro-check">
-              <input id="aceptoDatos" type="checkbox" [formField]="registroForm.acepto_datos" />
-              <label for="aceptoDatos">Acepto el tratamiento de mis datos personales para crear mi perfil.</label>
-              @if (registroForm.acepto_datos().touched() && registroForm.acepto_datos().invalid()) {
-                <div class="invalid-feedback d-block" role="alert">
-                  {{ registroForm.acepto_datos().errors()[0].message }}
-                </div>
+        }
+        @default {
+          <h1 #tituloPaso tabindex="-1" class="registro-form-card__title">
+            @switch (paso()) {
+              @case ('dni') {
+                Valida tu DNI
               }
+              @case ('confirmar') {
+                Revisa tus datos
+              }
+              @case ('cuenta') {
+                Crea tu cuenta
+              }
+            }
+          </h1>
+          <p class="registro-form-card__desc">
+            @switch (paso()) {
+              @case ('dni') {
+                Necesitamos tu DNI para verificar tu identidad. Solo lo usamos una vez.
+              }
+              @case ('confirmar') {
+                Confirma que el nombre coincide con tu documento antes de continuar.
+              }
+              @case ('cuenta') {
+                Elige el correo y la contraseña con los que entrarás a Alerta Digital.
+              }
+            }
+          </p>
+
+          <app-stepper [steps]="pasos" [current]="indicePaso()" />
+
+          @if (paso() === 'dni') {
+            <form [formRoot]="dniForm" class="registro-form" novalidate>
+              @if (dniForm().errors().length > 0) {
+                <app-status-message tipo="error" [mensaje]="dniForm().errors()[0].message ?? ''" />
+              }
+
+              <app-form-field
+                inputId="registroDni"
+                label="Número de DNI"
+                icon="dni"
+                help="Escribe los 8 números de tu DNI, sin espacios."
+                [required]="true"
+                [counter]="dniForm.dni().value().length + '/8'"
+                [error]="dniError()"
+              >
+                <input
+                  id="registroDni"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  placeholder="Ejemplo: 12345678"
+                  aria-required="true"
+                  [formField]="dniForm.dni"
+                  [attr.aria-describedby]="dniError() ? 'registroDni-error' : 'registroDni-help'"
+                  [attr.aria-invalid]="dniError() ? 'true' : null"
+                />
+              </app-form-field>
+
+              <app-button
+                variant="primary"
+                size="lg"
+                [fullWidth]="true"
+                [loading]="dniForm().submitting()"
+                [disabled]="dniForm().submitting()"
+              >
+                @if (dniForm().submitting()) {
+                  Consultando…
+                } @else {
+                  Consultar DNI
+                }
+              </app-button>
+            </form>
+          }
+
+          @if (paso() === 'confirmar' && datosDni(); as persona) {
+            <app-dni-confirm
+              [datos]="persona"
+              (confirmar)="confirmarDatos()"
+              (cambiar)="cambiarDni()"
+            />
+          }
+
+          @if (paso() === 'cuenta' && datosDni(); as persona) {
+            <div class="registro-dni-resumen">
+              <span class="registro-dni-resumen__nombre">
+                {{ persona.nombres }} {{ persona.apellido_paterno }}
+              </span>
+              <button type="button" class="link-button" (click)="cambiarDni()">
+                Usar otro DNI
+              </button>
             </div>
 
-            <app-button variant="primary" [loading]="registroForm().submitting()" [disabled]="registroForm().submitting()" [fullWidth]="true">
-              @if (registroForm().submitting()) { Creando cuenta… } @else { Crear cuenta }
-            </app-button>
-          </form>
-        }
+            <form [formRoot]="registroForm" class="registro-form" novalidate>
+              @if (registroForm().errors().length > 0) {
+                <app-status-message
+                  tipo="error"
+                  [mensaje]="registroForm().errors()[0].message ?? ''"
+                />
+              }
 
-        <div class="registro-footer-link">
-          <span>¿Ya tienes una cuenta?</span>
-          <a routerLink="/auth/login">Iniciar sesión</a>
-        </div>
+              <app-form-field
+                inputId="registroEmail"
+                label="Correo electrónico"
+                icon="correo"
+                [required]="true"
+                [error]="emailError()"
+              >
+                <input
+                  id="registroEmail"
+                  type="email"
+                  inputmode="email"
+                  autocomplete="email"
+                  placeholder="nombre@correo.com"
+                  aria-required="true"
+                  [formField]="registroForm.email"
+                  [attr.aria-describedby]="emailError() ? 'registroEmail-error' : null"
+                  [attr.aria-invalid]="emailError() ? 'true' : null"
+                />
+              </app-form-field>
+
+              <app-form-field
+                inputId="registroPassword"
+                label="Contraseña"
+                icon="candado"
+                [required]="true"
+                help="Usa al menos 6 caracteres. Una mayúscula y un número la hacen más segura."
+                [error]="passwordError()"
+              >
+                <div class="campo-password">
+                  <input
+                    id="registroPassword"
+                    [type]="mostrarPassword() ? 'text' : 'password'"
+                    autocomplete="new-password"
+                    aria-required="true"
+                    [formField]="registroForm.password"
+                    [attr.aria-describedby]="
+                      passwordError() ? 'registroPassword-error' : 'registroPassword-help'
+                    "
+                    [attr.aria-invalid]="passwordError() ? 'true' : null"
+                  />
+                  <button
+                    type="button"
+                    class="campo-password__toggle"
+                    (click)="alternarPassword()"
+                    [attr.aria-label]="
+                      mostrarPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'
+                    "
+                    [attr.aria-pressed]="mostrarPassword()"
+                  >
+                    <app-icon
+                      [name]="mostrarPassword() ? 'candado-abierto' : 'candado'"
+                      [size]="22"
+                    />
+                  </button>
+                </div>
+              </app-form-field>
+
+              @if (registroModelo().password.length > 0) {
+                <div class="password-fortaleza" aria-hidden="true">
+                  <div class="password-fortaleza__barra">
+                    <span
+                      class="password-fortaleza__relleno"
+                      [class]="'password-fortaleza__relleno is-' + fortalezaPassword()"
+                      [style.width.%]="porcentajePassword()"
+                    ></span>
+                  </div>
+                  <span
+                    class="password-fortaleza__texto"
+                    [class]="'password-fortaleza__texto is-' + fortalezaPassword()"
+                  >
+                    {{ etiquetaPassword() }}
+                  </span>
+                </div>
+
+                <ul class="password-requisitos" aria-hidden="true">
+                  @for (requisito of requisitosPwd(); track requisito.etiqueta) {
+                    <li [class.cumple]="requisito.cumple">
+                      <app-icon [name]="requisito.cumple ? 'check' : 'error'" [size]="16" />
+                      {{ requisito.etiqueta }}
+                    </li>
+                  }
+                </ul>
+              }
+
+              <app-form-field
+                inputId="registroConfirmar"
+                label="Repite la contraseña"
+                icon="candado"
+                [required]="true"
+                [error]="confirmarError()"
+              >
+                <div class="campo-password">
+                  <input
+                    id="registroConfirmar"
+                    [type]="mostrarConfirmar() ? 'text' : 'password'"
+                    autocomplete="new-password"
+                    aria-required="true"
+                    [formField]="registroForm.confirmar"
+                    [attr.aria-describedby]="confirmarError() ? 'registroConfirmar-error' : null"
+                    [attr.aria-invalid]="confirmarError() ? 'true' : null"
+                  />
+                  <button
+                    type="button"
+                    class="campo-password__toggle"
+                    (click)="alternarConfirmar()"
+                    [attr.aria-label]="
+                      mostrarConfirmar()
+                        ? 'Ocultar repetición de contraseña'
+                        : 'Mostrar repetición de contraseña'
+                    "
+                    [attr.aria-pressed]="mostrarConfirmar()"
+                  >
+                    <app-icon
+                      [name]="mostrarConfirmar() ? 'candado-abierto' : 'candado'"
+                      [size]="22"
+                    />
+                  </button>
+                </div>
+              </app-form-field>
+
+              <div class="registro-consentimiento">
+                <input
+                  id="registroAcepto"
+                  type="checkbox"
+                  aria-required="true"
+                  [formField]="registroForm.acepto_datos"
+                  [attr.aria-describedby]="aceptoError() ? 'registroAcepto-error' : null"
+                  [attr.aria-invalid]="aceptoError() ? 'true' : null"
+                />
+                <div class="registro-consentimiento__texto">
+                  <label for="registroAcepto">
+                    Acepto el tratamiento de mis datos personales para crear mi perfil.
+                  </label>
+                  <details class="registro-detalle">
+                    <summary>¿Para qué usamos tus datos?</summary>
+                    <p>
+                      Usamos tu DNI solo para verificar tu identidad. No lo mostramos a otros
+                      usuarios ni lo compartimos con terceros.
+                    </p>
+                  </details>
+                  @if (aceptoError()) {
+                    <p id="registroAcepto-error" class="campo-error" role="alert">
+                      {{ aceptoError() }}
+                    </p>
+                  }
+                </div>
+              </div>
+
+              <app-button
+                variant="primary"
+                size="lg"
+                [fullWidth]="true"
+                [loading]="registroForm().submitting()"
+                [disabled]="registroForm().submitting()"
+              >
+                @if (registroForm().submitting()) {
+                  Creando cuenta…
+                } @else {
+                  Crear cuenta
+                }
+              </app-button>
+            </form>
+          }
+
+          <div class="registro-footer-link">
+            <span>¿Ya tienes una cuenta?</span>
+            <a routerLink="/auth/login">Iniciar sesión</a>
+          </div>
+        }
       }
     </div>
   </div>

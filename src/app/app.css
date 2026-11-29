@@ -16,7 +16,7 @@
 
 .app-main {
   flex: 1 1 auto;
-  padding: 32px;
+  padding: 2rem;
   min-width: 0;
 }
 
@@ -28,11 +28,6 @@
   .app-content { margin-left: 0; }
 }
 
-.app-main {
-  flex: 1 1 auto;
-  padding: 32px;
-}
-
 .app-main__inner {
   max-width: 1280px;
   margin: 0 auto;
@@ -42,7 +37,7 @@
 .app-footer {
   background: var(--bg-sidebar);
   border-top: 1px solid var(--border);
-  padding: 16px 32px;
+  padding: 1rem 2rem;
   color: var(--text-muted);
   font-size: 0.9375rem;
 }
@@ -53,6 +48,6 @@
 }
 
 @media (max-width: 767px) {
-  .app-main { padding: 16px; }
-  .app-footer { padding: 16px; }
+  .app-main { padding: 1rem; }
+  .app-footer { padding: 1rem; }
 }
